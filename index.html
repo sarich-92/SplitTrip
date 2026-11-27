@@ -2,21 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f46e5" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SplitTrip" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>SplitTrip — Calculadora de Gastos de Viaje en Grupo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitTrip — Gestor de Gastos de Viajes y Grupos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
     }
@@ -37,47 +29,176 @@
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5">
-        <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
-          <i data-lucide="plane" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h1 class="text-lg font-bold text-slate-900 leading-tight">SplitTrip</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">División inteligente de gastos en grupo</p>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Back to Home -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="showHomeView()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="bg-indigo-600 group-hover:bg-indigo-700 text-white p-2 rounded-xl shadow-sm transition shrink-0">
+            <i data-lucide="plane" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">SplitTrip</h1>
+            <p class="text-[11px] text-slate-500 hidden sm:block">Gastos de viajes y grupos</p>
+          </div>
+        </button>
+
+        <!-- Breadcrumb when inside a group -->
+        <div id="header-group-breadcrumb" class="hidden items-center gap-2 min-w-0">
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+          <span id="header-active-trip-name" class="text-sm font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg truncate max-w-[160px] sm:max-w-[260px]">
+            Nombre del Grupo
+          </span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Currency Selector -->
-        <div class="flex items-center bg-slate-100 rounded-lg px-2.5 py-1.5 border border-slate-200">
-          <span class="text-xs font-medium text-slate-500 mr-1.5 hidden md:inline">Moneda:</span>
-          <select id="currency-select" class="bg-transparent text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
-            <option value="EUR">EUR (€)</option>
-            <option value="USD">USD ($)</option>
-            <option value="GBP">GBP (£)</option>
-            <option value="MXN">MXN ($)</option>
-            <option value="ARS">ARS ($)</option>
-            <option value="COP">COP ($)</option>
-            <option value="CLP">CLP ($)</option>
-          </select>
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Home View Controls -->
+        <div id="header-home-actions" class="flex items-center gap-2">
+          <button onclick="loadDemoData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition border border-indigo-200">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Cargar grupo ejemplo</span>
+            <span class="sm:hidden">Ejemplo</span>
+          </button>
         </div>
 
-        <button onclick="loadDemoData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition border border-indigo-200">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Cargar ejemplo</span>
-        </button>
+        <!-- Inside Group Controls -->
+        <div id="header-detail-actions" class="hidden items-center gap-2">
+          <button onclick="showHomeView()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition border border-slate-200">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Mis grupos</span>
+          </button>
 
-        <button onclick="resetAllData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition border border-rose-200" title="Borrar todos los datos">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Reiniciar</span>
-        </button>
+          <div class="flex items-center bg-slate-100 rounded-lg px-2 py-1.5 border border-slate-200">
+            <select id="currency-select" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="MXN">MXN ($)</option>
+              <option value="ARS">ARS ($)</option>
+              <option value="COP">COP ($)</option>
+              <option value="CLP">CLP ($)</option>
+            </select>
+          </div>
+
+          <button onclick="openTripModal('rename')" class="p-2 text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition" title="Renombrar este grupo">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="resetCurrentTripData()" class="p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition" title="Vaciar gastos y viajeros de este grupo">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HOME / GROUPS HUB (Create & Choose Group)                     -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Top Hero & Quick Create Card -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            Tus Viajes y Grupos
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Organiza cada viaje por separado
+          </h2>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            Crea un grupo nuevo para cada escapada, cena o piso compartido, o selecciona uno de tus grupos activos para registrar gastos y ver quién debe a quién.
+          </p>
+        </div>
+
+        <!-- Inline Quick Create Group Form -->
+        <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="folder-plus" class="w-4 h-4 text-indigo-600"></i>
+            Crear nuevo viaje o grupo
+          </h3>
+          <form id="home-create-trip-form" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                id="home-new-trip-name"
+                placeholder="Ej. Escapada a Roma, Verano 2026..."
+                required
+                maxlength="40"
+                class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <select id="home-new-trip-currency" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="EUR">EUR (€)</option>
+                <option value="USD">USD ($)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="MXN">MXN ($)</option>
+                <option value="ARS">ARS ($)</option>
+                <option value="COP">COP ($)</option>
+                <option value="CLP">CLP ($)</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              Crear y entrar al grupo
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Groups Grid -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="folder-open" class="w-5 h-5 text-indigo-600"></i>
+          Selecciona un grupo para entrar (<span id="home-groups-count">0</span>)
+        </h3>
+      </div>
+
+      <div id="home-groups-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Dynamic Group Cards -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: GROUP DETAIL CALCULATOR (Expenses, Balances & Settlements)    -->
+  <!-- ===================================================================== -->
+  <main id="view-detail" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Group Title Banner -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="showHomeView()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0" title="Volver a todos los grupos">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 id="detail-trip-title" class="text-xl font-extrabold text-slate-900 truncate">Nombre del Viaje</h2>
+            <button onclick="openTripModal('rename')" class="text-slate-400 hover:text-indigo-600 transition" title="Editar nombre">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">Gestiona los viajeros, añade tickets y liquida las cuentas de este grupo.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          onclick="copyWhatsAppSummary()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition border border-emerald-200"
+        >
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>Compartir en WhatsApp</span>
+        </button>
+      </div>
+    </div>
 
     <!-- KPI Summary Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -86,7 +207,7 @@
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
         <div>
-          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Gasto Total del Viaje</p>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Gasto Total del Grupo</p>
           <p id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-0.5">0,00 €</p>
         </div>
       </div>
@@ -112,7 +233,7 @@
       </div>
     </section>
 
-    <!-- Main 3-Column Layout -->
+    <!-- Main 2-Column Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- Left Column: Participants & Expense Form (5 cols) -->
@@ -121,10 +242,10 @@
         <!-- Participants Card -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i>
               Viajeros (<span id="participants-count">0</span>)
-            </h2>
+            </h3>
           </div>
 
           <form id="participant-form" class="flex gap-2 mb-4">
@@ -152,10 +273,10 @@
 
         <!-- Add Expense Card -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
             <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600"></i>
             Registrar Nuevo Gasto
-          </h2>
+          </h3>
 
           <form id="expense-form" class="space-y-4">
             <div>
@@ -250,24 +371,23 @@
         <!-- Balances & Settlement Card -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="arrow-left-right" class="w-5 h-5 text-emerald-600"></i>
               Liquidación de Deudas
-            </h2>
+            </h3>
 
             <button
               onclick="copyWhatsAppSummary()"
-              id="btn-copy-whatsapp"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition border border-emerald-200"
             >
-              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>Copiar resumen WhatsApp</span>
             </button>
           </div>
 
           <!-- Individual Balances -->
           <div class="mb-5">
-            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Balance Individual (Pagado vs. Consumo)</h3>
+            <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Balance Individual (Pagado vs. Consumo)</h4>
             <div id="balances-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Dynamic balance cards -->
             </div>
@@ -276,7 +396,7 @@
           <!-- Simplified Transactions -->
           <div class="border-t border-slate-100 pt-4">
             <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Transferencias Recomendadas (Mínimas)</h3>
+              <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Transferencias Recomendadas (Mínimas)</h4>
               <span id="settlement-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 pagos</span>
             </div>
             <div id="settlements-list" class="space-y-2">
@@ -288,10 +408,10 @@
         <!-- Expenses History Card -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="list" class="w-5 h-5 text-indigo-600"></i>
               Historial de Gastos
-            </h2>
+            </h3>
 
             <select id="filter-category" class="text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
               <option value="all">Todas las categorías</option>
@@ -313,15 +433,51 @@
     </div>
   </main>
 
+  <!-- Modal: Rename Trip -->
+  <div id="trip-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="trip-modal-title" class="text-lg font-bold text-slate-900">Renombrar Grupo</h3>
+        <button onclick="closeTripModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="trip-modal-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del viaje o grupo</label>
+          <input
+            type="text"
+            id="trip-modal-name"
+            placeholder="Ej. Escapada a Roma, Piso compartido..."
+            required
+            maxlength="40"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTripModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm">
+            Guardar cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2 z-50">
     <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
-    <span id="toast-message">Copiado al portapapeles</span>
+    <span id="toast-message">Acción completada</span>
   </div>
 
   <script>
     // --- Configuration & State ---
-    const STORAGE_KEY = 'splittrip_data_v1';
+    const STORAGE_KEY = 'splittrip_multitrip_v2';
+    const LEGACY_STORAGE_KEY = 'splittrip_data_v1';
 
     const CURRENCIES = {
       EUR: { symbol: '€', position: 'after' },
@@ -353,59 +509,151 @@
       otros: { icon: '📦', label: 'Otros' }
     };
 
-    let state = {
-      currency: 'EUR',
-      participants: [], // { id, name, color }
-      expenses: []      // { id, title, amount, category, payerId, splitType, splits: { [userId]: amount }, createdAt }
+    let appState = {
+      activeTripId: null,
+      trips: [] // [{ id, name, currency, createdAt, participants: [], expenses: [] }]
     };
 
+    let currentView = 'home'; // 'home' | 'detail'
     let currentSplitMode = 'equal'; // 'equal' | 'exact' | 'percent'
+    let editingTripId = null;
 
-    // --- Initialization ---
+    function getActiveTrip() {
+      return appState.trips.find(t => t.id === appState.activeTripId) || null;
+    }
+
+    // --- Initialization & Migration ---
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       setupEventListeners();
-      renderAll();
+      showHomeView();
     });
+
+    function createEmptyTrip(name, currency = 'EUR') {
+      return {
+        id: 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        currency,
+        createdAt: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
+        participants: [],
+        expenses: []
+      };
+    }
 
     function loadState() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-          state = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.trips)) {
+            appState = parsed;
+            return;
+          }
         } catch (e) {
-          console.error('Error parsing saved state', e);
+          console.error('Error parsing multi-trip state', e);
         }
       }
-      document.getElementById('currency-select').value = state.currency || 'EUR';
+
+      // Migrate legacy v1 if exists
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        try {
+          const parsedLegacy = JSON.parse(legacy);
+          if ((parsedLegacy.participants && parsedLegacy.participants.length > 0) || (parsedLegacy.expenses && parsedLegacy.expenses.length > 0)) {
+            const migratedTrip = {
+              id: 'trip_' + Date.now(),
+              name: 'Viaje Principal',
+              currency: parsedLegacy.currency || 'EUR',
+              createdAt: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
+              participants: parsedLegacy.participants || [],
+              expenses: parsedLegacy.expenses || []
+            };
+            appState = {
+              activeTripId: migratedTrip.id,
+              trips: [migratedTrip]
+            };
+            saveState();
+            return;
+          }
+        } catch (e) {
+          console.error('Error migrating legacy state', e);
+        }
+      }
+
+      appState = {
+        activeTripId: null,
+        trips: []
+      };
+      saveState();
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     }
 
     function setupEventListeners() {
-      // Currency change
-      document.getElementById('currency-select').addEventListener('change', (e) => {
-        state.currency = e.target.value;
+      // Home: Create new group form
+      document.getElementById('home-create-trip-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('home-new-trip-name');
+        const currSelect = document.getElementById('home-new-trip-currency');
+        const name = nameInput.value.trim();
+        if (!name) return;
+
+        const newTrip = createEmptyTrip(name, currSelect.value || 'EUR');
+        appState.trips.unshift(newTrip);
+        nameInput.value = '';
         saveState();
-        renderAll();
+        enterGroup(newTrip.id);
+        showToast(`Grupo "${name}" creado`);
       });
 
-      // Add Participant
+      // Rename modal form
+      document.getElementById('trip-modal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('trip-modal-name').value.trim();
+        if (!name || !editingTripId) return;
+
+        const trip = appState.trips.find(t => t.id === editingTripId);
+        if (trip) {
+          trip.name = name;
+          saveState();
+          closeTripModal();
+          if (currentView === 'home') {
+            renderHomeView();
+          } else {
+            renderDetailView();
+          }
+          showToast('Nombre actualizado');
+        }
+      });
+
+      // Detail: Currency change
+      document.getElementById('currency-select').addEventListener('change', (e) => {
+        const trip = getActiveTrip();
+        if (!trip) return;
+        trip.currency = e.target.value;
+        saveState();
+        renderDetailView();
+      });
+
+      // Detail: Add Participant
       document.getElementById('participant-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        const trip = getActiveTrip();
+        if (!trip) return;
+
         const input = document.getElementById('participant-name');
         const name = input.value.trim();
         if (!name) return;
 
-        if (state.participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-          showToast('Ya existe un viajero con ese nombre');
+        if (trip.participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+          showToast('Ya existe un viajero con ese nombre en este grupo');
           return;
         }
 
-        const color = AVATAR_COLORS[state.participants.length % AVATAR_COLORS.length];
-        state.participants.push({
+        const color = AVATAR_COLORS[trip.participants.length % AVATAR_COLORS.length];
+        trip.participants.push({
           id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name,
           color
@@ -413,7 +661,7 @@
 
         input.value = '';
         saveState();
-        renderAll();
+        renderDetailView();
       });
 
       // Split Mode Tabs
@@ -431,7 +679,7 @@
         });
       });
 
-      // Expense Amount input listener for live validation
+      // Expense Amount input listener
       document.getElementById('expense-amount').addEventListener('input', () => {
         updateSplitValidation();
       });
@@ -443,14 +691,196 @@
       document.getElementById('filter-category').addEventListener('change', renderExpensesList);
     }
 
+    // --- Navigation Views ---
+    function showHomeView() {
+      currentView = 'home';
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('view-detail').classList.add('hidden');
+
+      document.getElementById('header-home-actions').classList.remove('hidden');
+      document.getElementById('header-home-actions').classList.add('flex');
+
+      document.getElementById('header-detail-actions').classList.add('hidden');
+      document.getElementById('header-detail-actions').classList.remove('flex');
+
+      document.getElementById('header-group-breadcrumb').classList.add('hidden');
+      document.getElementById('header-group-breadcrumb').classList.remove('flex');
+
+      renderHomeView();
+    }
+
+    function enterGroup(tripId) {
+      const trip = appState.trips.find(t => t.id === tripId);
+      if (!trip) return;
+
+      appState.activeTripId = tripId;
+      currentView = 'detail';
+      saveState();
+
+      document.getElementById('form-error-msg').classList.add('hidden');
+      document.getElementById('filter-category').value = 'all';
+
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-detail').classList.remove('hidden');
+
+      document.getElementById('header-home-actions').classList.add('hidden');
+      document.getElementById('header-home-actions').classList.remove('flex');
+
+      document.getElementById('header-detail-actions').classList.remove('hidden');
+      document.getElementById('header-detail-actions').classList.add('flex');
+
+      document.getElementById('header-group-breadcrumb').classList.remove('hidden');
+      document.getElementById('header-group-breadcrumb').classList.add('flex');
+
+      renderDetailView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Render Home View (Groups Hub) ---
+    function renderHomeView() {
+      const grid = document.getElementById('home-groups-grid');
+      document.getElementById('home-groups-count').textContent = appState.trips.length;
+
+      if (appState.trips.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border-2 border-dashed border-slate-200 p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+              <i data-lucide="compass" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-base font-bold text-slate-800">Aún no tienes ningún grupo creado</h4>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              Escribe un nombre arriba (por ejemplo, <strong>"Escapada a Lisboa"</strong>) para crear tu primer grupo o pulsa en <strong>"Cargar grupo ejemplo"</strong> para probarlo.
+            </p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = appState.trips.map(trip => {
+        const totalSpent = trip.expenses.reduce((sum, e) => sum + e.amount, 0);
+        const formattedTotal = formatMoneyForCurrency(totalSpent, trip.currency);
+        const memberBadges = trip.participants.slice(0, 5).map(p => `
+          <span class="w-7 h-7 rounded-full border-2 border-white ${p.color} flex items-center justify-center text-[10px] font-bold shadow-2xs" title="${escapeHtml(p.name)}">
+            ${getInitials(p.name)}
+          </span>
+        `).join('');
+        const extraMembers = trip.participants.length > 5
+          ? `<span class="w-7 h-7 rounded-full border-2 border-white bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-bold">+${trip.participants.length - 5}</span>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden group">
+            <div class="p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[11px] font-semibold text-slate-400">${trip.createdAt || 'Grupo activo'} · ${trip.currency}</span>
+                  <h4 class="text-lg font-extrabold text-slate-900 truncate mt-0.5 group-hover:text-indigo-600 transition">
+                    ${escapeHtml(trip.name)}
+                  </h4>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openTripModal('rename', '${trip.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="Renombrar grupo">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="deleteTripById('${trip.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Eliminar grupo">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Stats row -->
+              <div class="grid grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <div>
+                  <p class="text-[11px] font-medium text-slate-500">Gasto total</p>
+                  <p class="text-base font-extrabold text-slate-900 mt-0.5">${formattedTotal}</p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-medium text-slate-500">Gastos</p>
+                  <p class="text-base font-extrabold text-slate-900 mt-0.5">${trip.expenses.length} ticket${trip.expenses.length === 1 ? '' : 's'}</p>
+                </div>
+              </div>
+
+              <!-- Members Avatars -->
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center -space-x-2">
+                  ${trip.participants.length > 0
+                    ? memberBadges + extraMembers
+                    : '<span class="text-xs text-slate-400 italic">Sin viajeros añadidos aún</span>'
+                  }
+                </div>
+                <span class="text-xs font-medium text-slate-500">
+                  ${trip.participants.length} viajero${trip.participants.length === 1 ? '' : 's'}
+                </span>
+              </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100">
+              <button
+                onclick="enterGroup('${trip.id}')"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition shadow-2xs flex items-center justify-center gap-2"
+              >
+                <span>Entrar al grupo</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // --- Group Modal (Rename) & Delete ---
+    function openTripModal(mode, tripId = null) {
+      editingTripId = tripId || appState.activeTripId;
+      const trip = appState.trips.find(t => t.id === editingTripId);
+      if (!trip) return;
+
+      const modal = document.getElementById('trip-modal');
+      const nameInput = document.getElementById('trip-modal-name');
+      nameInput.value = trip.name;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => nameInput.focus(), 50);
+    }
+
+    function closeTripModal() {
+      const modal = document.getElementById('trip-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingTripId = null;
+    }
+
+    function deleteTripById(tripId) {
+      const trip = appState.trips.find(t => t.id === tripId);
+      if (!trip) return;
+
+      if (!confirm(`¿Seguro que quieres eliminar el grupo "${trip.name}" y todos sus gastos?`)) return;
+
+      appState.trips = appState.trips.filter(t => t.id !== tripId);
+      if (appState.activeTripId === tripId) {
+        appState.activeTripId = null;
+      }
+      saveState();
+      renderHomeView();
+      showToast(`Grupo "${trip.name}" eliminado`);
+    }
+
     // --- Formatting Helpers ---
-    function formatMoney(amount) {
-      const curr = CURRENCIES[state.currency] || CURRENCIES.EUR;
+    function formatMoneyForCurrency(amount, currencyCode) {
+      const curr = CURRENCIES[currencyCode] || CURRENCIES.EUR;
       const formatted = Number(amount || 0).toLocaleString('es-ES', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
       return curr.position === 'before' ? `${curr.symbol}${formatted}` : `${formatted} ${curr.symbol}`;
+    }
+
+    function formatMoney(amount) {
+      const trip = getActiveTrip();
+      return formatMoneyForCurrency(amount, trip?.currency || 'EUR');
     }
 
     function getInitials(name) {
@@ -463,12 +893,22 @@
     }
 
     function getParticipantById(id) {
-      return state.participants.find(p => p.id === id);
+      const trip = getActiveTrip();
+      return trip ? trip.participants.find(p => p.id === id) : null;
     }
 
-    // --- Render Functions ---
-    function renderAll() {
-      const curr = CURRENCIES[state.currency] || CURRENCIES.EUR;
+    // --- Render Detail View (Calculator) ---
+    function renderDetailView() {
+      const trip = getActiveTrip();
+      if (!trip) {
+        showHomeView();
+        return;
+      }
+
+      const curr = CURRENCIES[trip.currency] || CURRENCIES.EUR;
+      document.getElementById('header-active-trip-name').textContent = trip.name;
+      document.getElementById('detail-trip-title').textContent = trip.name;
+      document.getElementById('currency-select').value = trip.currency || 'EUR';
       document.getElementById('input-currency-symbol').textContent = curr.symbol;
 
       renderParticipants();
@@ -481,15 +921,16 @@
     }
 
     function renderParticipants() {
+      const trip = getActiveTrip();
       const container = document.getElementById('participants-list');
-      document.getElementById('participants-count').textContent = state.participants.length;
+      document.getElementById('participants-count').textContent = trip.participants.length;
 
-      if (state.participants.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 italic">Añade al menos 2 viajeros para empezar a dividir gastos.</p>`;
+      if (trip.participants.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">Añade al menos 2 viajeros para empezar a dividir gastos en "${escapeHtml(trip.name)}".</p>`;
         return;
       }
 
-      container.innerHTML = state.participants.map(p => `
+      container.innerHTML = trip.participants.map(p => `
         <div class="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border ${p.color} text-xs font-semibold shadow-2xs">
           <span class="w-5 h-5 rounded-full bg-white/80 flex items-center justify-center text-[10px] font-bold">
             ${getInitials(p.name)}
@@ -503,27 +944,29 @@
     }
 
     function renderPayerSelect() {
+      const trip = getActiveTrip();
       const select = document.getElementById('expense-payer');
       const currentVal = select.value;
-      if (state.participants.length === 0) {
+      if (trip.participants.length === 0) {
         select.innerHTML = `<option value="">-- Añade viajeros primero --</option>`;
         return;
       }
-      select.innerHTML = state.participants.map(p => `
+      select.innerHTML = trip.participants.map(p => `
         <option value="${p.id}" ${p.id === currentVal ? 'selected' : ''}>${escapeHtml(p.name)}</option>
       `).join('');
     }
 
     function renderSplitInputs() {
+      const trip = getActiveTrip();
       const container = document.getElementById('split-participants-container');
-      const curr = CURRENCIES[state.currency] || CURRENCIES.EUR;
+      const curr = CURRENCIES[trip.currency] || CURRENCIES.EUR;
 
-      if (state.participants.length === 0) {
+      if (trip.participants.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 italic py-2">No hay viajeros disponibles.</p>`;
         return;
       }
 
-      container.innerHTML = state.participants.map(p => {
+      container.innerHTML = trip.participants.map(p => {
         if (currentSplitMode === 'equal') {
           return `
             <label class="flex items-center justify-between p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
@@ -566,10 +1009,11 @@
     }
 
     function updateSplitValidation() {
+      const trip = getActiveTrip();
       const totalAmount = parseFloat(document.getElementById('expense-amount').value) || 0;
       const badge = document.getElementById('split-validation-badge');
 
-      if (state.participants.length === 0) {
+      if (!trip || trip.participants.length === 0) {
         badge.textContent = '';
         return;
       }
@@ -617,10 +1061,11 @@
     // --- Expense Submission & Deletion ---
     function handleExpenseSubmit(e) {
       e.preventDefault();
+      const trip = getActiveTrip();
       const errorBox = document.getElementById('form-error-msg');
       errorBox.classList.add('hidden');
 
-      if (state.participants.length === 0) {
+      if (!trip || trip.participants.length === 0) {
         showFormError('Debes añadir al menos un viajero antes de registrar gastos.');
         return;
       }
@@ -643,7 +1088,6 @@
           showFormError('Selecciona al menos una persona para dividir el gasto.');
           return;
         }
-        // Distribute exact cents so sum equals amount
         const totalCents = Math.round(amount * 100);
         const baseCents = Math.floor(totalCents / checked.length);
         let remainder = totalCents - baseCents * checked.length;
@@ -694,7 +1138,7 @@
         });
       }
 
-      state.expenses.unshift({
+      trip.expenses.unshift({
         id: 'exp_' + Date.now(),
         title,
         amount: Math.round(amount * 100) / 100,
@@ -708,7 +1152,7 @@
       document.getElementById('expense-title').value = '';
       document.getElementById('expense-amount').value = '';
       saveState();
-      renderAll();
+      renderDetailView();
       showToast('Gasto registrado correctamente');
     }
 
@@ -719,34 +1163,38 @@
     }
 
     function removeExpense(id) {
-      state.expenses = state.expenses.filter(e => e.id !== id);
+      const trip = getActiveTrip();
+      if (!trip) return;
+      trip.expenses = trip.expenses.filter(e => e.id !== id);
       saveState();
-      renderAll();
+      renderDetailView();
       showToast('Gasto eliminado');
     }
 
     function removeParticipant(id) {
-      const hasExpenses = state.expenses.some(e => e.payerId === id || (e.splits && e.splits[id] > 0));
+      const trip = getActiveTrip();
+      if (!trip) return;
+      const hasExpenses = trip.expenses.some(e => e.payerId === id || (e.splits && e.splits[id] > 0));
       if (hasExpenses) {
-        alert('No puedes eliminar a este viajero porque participa o pagó en gastos registrados. Elimina primero esos gastos.');
+        alert('No puedes eliminar a este viajero porque participa o pagó en gastos registrados en este grupo. Elimina primero esos gastos.');
         return;
       }
-      state.participants = state.participants.filter(p => p.id !== id);
+      trip.participants = trip.participants.filter(p => p.id !== id);
       saveState();
-      renderAll();
+      renderDetailView();
     }
 
     // --- Core Debt Calculation & Simplification Algorithm ---
     function calculateBalancesAndSettlements() {
-      const totalSpent = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+      const trip = getActiveTrip();
+      const totalSpent = trip.expenses.reduce((sum, e) => sum + e.amount, 0);
 
-      // Track paid and owed per participant
       const stats = {};
-      state.participants.forEach(p => {
+      trip.participants.forEach(p => {
         stats[p.id] = { id: p.id, name: p.name, color: p.color, paid: 0, share: 0, net: 0 };
       });
 
-      state.expenses.forEach(exp => {
+      trip.expenses.forEach(exp => {
         if (stats[exp.payerId]) {
           stats[exp.payerId].paid += exp.amount;
         }
@@ -769,7 +1217,6 @@
         }
       });
 
-      // Greedy debt simplification algorithm
       debtors.sort((a, b) => b.amount - a.amount);
       creditors.sort((a, b) => b.amount - a.amount);
 
@@ -804,13 +1251,14 @@
     }
 
     function renderKPIsAndBalances() {
+      const trip = getActiveTrip();
       const { totalSpent, stats, settlements } = calculateBalancesAndSettlements();
-      const count = state.participants.length;
+      const count = trip.participants.length;
       const avg = count > 0 ? totalSpent / count : 0;
 
       document.getElementById('kpi-total').textContent = formatMoney(totalSpent);
       document.getElementById('kpi-average').textContent = formatMoney(avg);
-      document.getElementById('kpi-count').textContent = state.expenses.length;
+      document.getElementById('kpi-count').textContent = trip.expenses.length;
 
       // Render Balances Grid
       const balancesGrid = document.getElementById('balances-grid');
@@ -853,7 +1301,7 @@
       if (settlements.length === 0) {
         settlementsList.innerHTML = `
           <div class="text-center py-5 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            <p class="text-xs font-medium text-slate-500">🎉 ¡Todas las cuentas están saldadas! No hay deudas pendientes.</p>
+            <p class="text-xs font-medium text-slate-500">🎉 ¡Todas las cuentas de "${escapeHtml(trip.name)}" están saldadas!</p>
           </div>
         `;
       } else {
@@ -875,18 +1323,19 @@
     }
 
     function renderExpensesList() {
+      const trip = getActiveTrip();
       const container = document.getElementById('expenses-list');
       const filter = document.getElementById('filter-category').value;
 
       const filtered = filter === 'all'
-        ? state.expenses
-        : state.expenses.filter(e => e.category === filter);
+        ? trip.expenses
+        : trip.expenses.filter(e => e.category === filter);
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            <p class="text-sm font-medium text-slate-500">No hay gastos registrados en esta vista.</p>
-            <p class="text-xs text-slate-400 mt-1">Usa el formulario de la izquierda o pulsa "Cargar ejemplo".</p>
+            <p class="text-sm font-medium text-slate-500">No hay gastos registrados en "${escapeHtml(trip.name)}".</p>
+            <p class="text-xs text-slate-400 mt-1">Añade viajeros y registra el primer ticket desde el panel izquierdo.</p>
           </div>
         `;
         return;
@@ -936,16 +1385,17 @@
 
     // --- WhatsApp Export ---
     function copyWhatsAppSummary() {
+      const trip = getActiveTrip();
       const { totalSpent, stats, settlements } = calculateBalancesAndSettlements();
 
-      if (state.participants.length === 0 || state.expenses.length === 0) {
+      if (!trip || trip.participants.length === 0 || trip.expenses.length === 0) {
         showToast('Añade gastos antes de exportar el resumen');
         return;
       }
 
-      let text = `✈️ *RESUMEN DE GASTOS DEL VIAJE* ✈️\n`;
+      let text = `✈️ *RESUMEN: ${trip.name.toUpperCase()}* ✈️\n`;
       text += `💰 *Gasto Total:* ${formatMoney(totalSpent)}\n`;
-      text += `👥 *Viajeros:* ${state.participants.map(p => p.name).join(', ')}\n\n`;
+      text += `👥 *Viajeros:* ${trip.participants.map(p => p.name).join(', ')}\n\n`;
 
       text += `📊 *BALANCE INDIVIDUAL:*\n`;
       stats.forEach(s => {
@@ -963,7 +1413,7 @@
       }
 
       navigator.clipboard.writeText(text).then(() => {
-        showToast('¡Resumen copiado para pegar en WhatsApp!');
+        showToast(`¡Resumen de "${trip.name}" copiado!`);
       }).catch(() => {
         showToast('No se pudo copiar automáticamente');
       });
@@ -976,8 +1426,11 @@
       const u3 = { id: 'u_demo_3', name: 'Miguel', color: AVATAR_COLORS[2] };
       const u4 = { id: 'u_demo_4', name: 'Sofía', color: AVATAR_COLORS[3] };
 
-      state = {
+      const demoTrip = {
+        id: 'trip_demo_' + Date.now(),
+        name: 'Escapada Lisboa (Ejemplo)',
         currency: 'EUR',
+        createdAt: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
         participants: [u1, u2, u3, u4],
         expenses: [
           {
@@ -1023,22 +1476,21 @@
         ]
       };
 
-      document.getElementById('currency-select').value = 'EUR';
+      appState.trips.unshift(demoTrip);
       saveState();
-      renderAll();
-      showToast('Datos de ejemplo cargados');
+      renderHomeView();
+      showToast('Grupo de ejemplo añadido a tu lista');
     }
 
-    function resetAllData() {
-      if (!confirm('¿Seguro que quieres borrar todos los viajeros y gastos?')) return;
-      state = {
-        currency: state.currency,
-        participants: [],
-        expenses: []
-      };
+    function resetCurrentTripData() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      if (!confirm(`¿Seguro que quieres vaciar todos los viajeros y gastos de "${trip.name}"?`)) return;
+      trip.participants = [];
+      trip.expenses = [];
       saveState();
-      renderAll();
-      showToast('Datos reiniciados');
+      renderDetailView();
+      showToast(`Grupo "${trip.name}" vaciado`);
     }
 
     // --- Utilities ---
@@ -1055,13 +1507,6 @@
       const div = document.createElement('div');
       div.textContent = str;
       return div.innerHTML;
-    }
-
-    // PWA: cache the app shell for faster repeat visits.
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker:', err));
-      });
     }
   </script>
 </body>
