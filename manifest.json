@@ -1,7 +1,7 @@
 {
-  "name": "SplitTrip — Calculadora de Gastos de Viaje en Grupo",
+  "name": "SplitTrip — Gestor de Gastos de Viajes y Grupos",
   "short_name": "SplitTrip",
-  "description": "División inteligente de gastos en grupo",
+  "description": "División inteligente de gastos en varios grupos de viaje",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
@@ -10,17 +10,7 @@
   "background_color": "#f8fafc",
   "theme_color": "#4f46e5",
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

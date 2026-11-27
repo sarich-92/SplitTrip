@@ -1,31 +1,32 @@
-# SplitTrip — versión instalable (PWA)
+SPLITTRIP — PWA CON VARIOS GRUPOS
 
-Esta carpeta contiene tu aplicación original SplitTrip preparada para instalarse como aplicación web en iPhone y Android.
+CONTENIDO
+- index.html: nueva versión con creación y gestión de varios grupos.
+- manifest.json: configuración instalable.
+- sw.js: caché de la aplicación (versión actualizada v2).
+- icon-180.png: icono recomendado para Añadir a pantalla de inicio en iPhone.
+- icon-192.png e icon-512.png: iconos de la PWA.
 
-## Publicarla gratis con GitHub Pages
+ACTUALIZAR GITHUB PAGES
+1. Descomprime este ZIP en tu ordenador.
+2. Abre https://github.com/sarich-92/SplitTrip
+3. Entra en Code > Add file > Upload files.
+4. Arrastra TODOS los archivos de esta carpeta a la raíz del repositorio.
+5. Acepta reemplazar los archivos existentes (index.html, manifest.json y sw.js).
+6. Pulsa Commit changes y espera a que GitHub Pages termine el despliegue.
 
-1. Entra en https://github.com e inicia sesión.
-2. Crea un repositorio nuevo llamado `splittrip` (puede ser público).
-3. Descomprime el ZIP y sube **los cinco archivos** de esta carpeta a la raíz del repositorio:
-   - `index.html`
-   - `manifest.json`
-   - `sw.js`
-   - `icon-192.png`
-   - `icon-512.png`
-4. En el repositorio, abre **Settings → Pages**.
-5. En “Build and deployment”, selecciona **Deploy from a branch**, rama `main` y carpeta `/ (root)`. Guarda.
-6. Espera a que GitHub Pages publique la dirección que termina en `github.io/splittrip/`.
+IMPORTANTE: no borres el repositorio ni crees uno nuevo. No subas la carpeta contenedora; sube los archivos que hay dentro.
 
-## Instalar en iPhone
+ACTUALIZAR EL ICONO EN IPHONE
+Si ya habías añadido la versión anterior a la pantalla de inicio y conserva el icono viejo o no muestra ninguno:
+1. Mantén pulsado el icono antiguo de SplitTrip y elimínalo de la pantalla de inicio.
+2. Abre la URL https://sarich-92.github.io/SplitTrip/ en Safari.
+3. Recarga la página. Si sigue apareciendo la versión anterior, cierra Safari y vuelve a abrir el enlace.
+4. Pulsa Compartir > Añadir a pantalla de inicio.
+5. Comprueba que aparece SplitTrip con el icono del avión antes de pulsar Añadir.
 
-1. Abre esa dirección en **Safari** (no desde el navegador interno de WhatsApp).
-2. Pulsa **Compartir** (cuadrado con flecha hacia arriba).
-3. Selecciona **Añadir a pantalla de inicio**.
-4. Deja activada la opción para abrir como aplicación web, si aparece, y pulsa **Añadir**.
+DATOS
+La nueva versión de varios grupos utiliza localStorage con una clave nueva y migra los datos antiguos de SplitTrip (splittrip_data_v1) a un grupo llamado “Viaje Principal”, si esos datos antiguos siguen guardados en el mismo navegador/dispositivo. No borres los datos de Safari ni desinstales/borras datos del navegador antes de comprobar que la migración se ha realizado.
 
-## Importante
-
-- La aplicación conserva los datos en el almacenamiento local del navegador/dispositivo. No sincroniza automáticamente los gastos entre los móviles de los viajeros.
-- La primera carga necesita conexión a Internet porque la versión original utiliza Tailwind, Lucide y Google Fonts desde servicios externos.
-- El service worker guarda la estructura principal de la aplicación para facilitar futuras aperturas, pero esta versión **no garantiza funcionamiento completo sin conexión** debido a esas dependencias externas.
-- Si actualizas los archivos en GitHub, cierra y vuelve a abrir la aplicación para que recoja la nueva versión.
+NOTA
+Tailwind, Lucide y Google Fonts se cargan desde servicios externos, por lo que la primera carga necesita conexión a internet. Esta versión todavía guarda los datos localmente en cada dispositivo; no incluye aún sincronización entre móviles.
