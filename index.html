@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SplitTrip" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>SplitTrip — Calculadora de Gastos de Viaje en Grupo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+          <i data-lucide="plane" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">SplitTrip</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">División inteligente de gastos en grupo</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Currency Selector -->
+        <div class="flex items-center bg-slate-100 rounded-lg px-2.5 py-1.5 border border-slate-200">
+          <span class="text-xs font-medium text-slate-500 mr-1.5 hidden md:inline">Moneda:</span>
+          <select id="currency-select" class="bg-transparent text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
+            <option value="EUR">EUR (€)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="MXN">MXN ($)</option>
+            <option value="ARS">ARS ($)</option>
+            <option value="COP">COP ($)</option>
+            <option value="CLP">CLP ($)</option>
+          </select>
+        </div>
+
+        <button onclick="loadDemoData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition border border-indigo-200">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Cargar ejemplo</span>
+        </button>
+
+        <button onclick="resetAllData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition border border-rose-200" title="Borrar todos los datos">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Reiniciar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+          <i data-lucide="wallet" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Gasto Total del Viaje</p>
+          <p id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-0.5">0,00 €</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Media por Persona</p>
+          <p id="kpi-average" class="text-2xl font-extrabold text-slate-900 mt-0.5">0,00 €</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+          <i data-lucide="receipt" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Gastos Registrados</p>
+          <p id="kpi-count" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Participants & Expense Form (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Participants Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i>
+              Viajeros (<span id="participants-count">0</span>)
+            </h2>
+          </div>
+
+          <form id="participant-form" class="flex gap-2 mb-4">
+            <input
+              type="text"
+              id="participant-name"
+              placeholder="Nombre del viajero (ej. Laura)"
+              required
+              maxlength="24"
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+            <button
+              type="submit"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5 shrink-0"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Añadir
+            </button>
+          </form>
+
+          <div id="participants-list" class="flex flex-wrap gap-2">
+            <!-- Dynamic participant pills -->
+          </div>
+        </div>
+
+        <!-- Add Expense Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600"></i>
+            Registrar Nuevo Gasto
+          </h2>
+
+          <form id="expense-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Concepto</label>
+              <input
+                type="text"
+                id="expense-title"
+                placeholder="Ej. Cena en restaurante, Alquiler coche..."
+                required
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Importe</label>
+                <div class="relative">
+                  <input
+                    type="number"
+                    id="expense-amount"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="0.00"
+                    required
+                    class="w-full rounded-xl border border-slate-300 pl-3.5 pr-8 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <span id="input-currency-symbol" class="absolute right-3 top-2 text-sm font-bold text-slate-400">€</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría</label>
+                <select id="expense-category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="comida">🍽️ Comida y Bebida</option>
+                  <option value="alojamiento">🏨 Alojamiento</option>
+                  <option value="transporte">✈️ Transporte / Gasolina</option>
+                  <option value="actividades">🎟️ Entradas / Actividades</option>
+                  <option value="compras">🛍️ Compras / Supermercado</option>
+                  <option value="otros">📦 Otros</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pagado por</label>
+              <select id="expense-payer" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <!-- Dynamic options -->
+              </select>
+            </div>
+
+            <!-- Split Mode Tabs -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-semibold text-slate-600">Modo de reparto</label>
+                <span id="split-validation-badge" class="text-xs font-medium text-slate-500"></span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 mb-3">
+                <button type="button" data-split="equal" class="split-tab-btn py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition">
+                  Partes iguales
+                </button>
+                <button type="button" data-split="exact" class="split-tab-btn py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                  Importe exacto
+                </button>
+                <button type="button" data-split="percent" class="split-tab-btn py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                  Porcentaje (%)
+                </button>
+              </div>
+
+              <!-- Split Participants List -->
+              <div id="split-participants-container" class="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+                <!-- Dynamic split inputs -->
+              </div>
+            </div>
+
+            <div id="form-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+
+            <button
+              type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              Guardar Gasto
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Balances, Settlements & Expenses History (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Balances & Settlement Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="arrow-left-right" class="w-5 h-5 text-emerald-600"></i>
+              Liquidación de Deudas
+            </h2>
+
+            <button
+              onclick="copyWhatsAppSummary()"
+              id="btn-copy-whatsapp"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition border border-emerald-200"
+            >
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Copiar resumen WhatsApp</span>
+            </button>
+          </div>
+
+          <!-- Individual Balances -->
+          <div class="mb-5">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Balance Individual (Pagado vs. Consumo)</h3>
+            <div id="balances-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Dynamic balance cards -->
+            </div>
+          </div>
+
+          <!-- Simplified Transactions -->
+          <div class="border-t border-slate-100 pt-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Transferencias Recomendadas (Mínimas)</h3>
+              <span id="settlement-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 pagos</span>
+            </div>
+            <div id="settlements-list" class="space-y-2">
+              <!-- Dynamic settlement rows -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Expenses History Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="list" class="w-5 h-5 text-indigo-600"></i>
+              Historial de Gastos
+            </h2>
+
+            <select id="filter-category" class="text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
+              <option value="all">Todas las categorías</option>
+              <option value="comida">🍽️ Comida y Bebida</option>
+              <option value="alojamiento">🏨 Alojamiento</option>
+              <option value="transporte">✈️ Transporte</option>
+              <option value="actividades">🎟️ Actividades</option>
+              <option value="compras">🛍️ Compras</option>
+              <option value="otros">📦 Otros</option>
+            </select>
+          </div>
+
+          <div id="expenses-list" class="space-y-2.5 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+            <!-- Dynamic expense items -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2 z-50">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">Copiado al portapapeles</span>
+  </div>
+
+  <script>
+    // --- Configuration & State ---
+    const STORAGE_KEY = 'splittrip_data_v1';
+
+    const CURRENCIES = {
+      EUR: { symbol: '€', position: 'after' },
+      USD: { symbol: '$', position: 'before' },
+      GBP: { symbol: '£', position: 'before' },
+      MXN: { symbol: '$', position: 'before' },
+      ARS: { symbol: '$', position: 'before' },
+      COP: { symbol: '$', position: 'before' },
+      CLP: { symbol: '$', position: 'before' }
+    };
+
+    const AVATAR_COLORS = [
+      'bg-indigo-100 text-indigo-700 border-indigo-200',
+      'bg-emerald-100 text-emerald-700 border-emerald-200',
+      'bg-amber-100 text-amber-700 border-amber-200',
+      'bg-rose-100 text-rose-700 border-rose-200',
+      'bg-sky-100 text-sky-700 border-sky-200',
+      'bg-purple-100 text-purple-700 border-purple-200',
+      'bg-teal-100 text-teal-700 border-teal-200',
+      'bg-orange-100 text-orange-700 border-orange-200'
+    ];
+
+    const CATEGORY_META = {
+      comida: { icon: '🍽️', label: 'Comida y Bebida' },
+      alojamiento: { icon: '🏨', label: 'Alojamiento' },
+      transporte: { icon: '✈️', label: 'Transporte' },
+      actividades: { icon: '🎟️', label: 'Actividades' },
+      compras: { icon: '🛍️', label: 'Compras' },
+      otros: { icon: '📦', label: 'Otros' }
+    };
+
+    let state = {
+      currency: 'EUR',
+      participants: [], // { id, name, color }
+      expenses: []      // { id, title, amount, category, payerId, splitType, splits: { [userId]: amount }, createdAt }
+    };
+
+    let currentSplitMode = 'equal'; // 'equal' | 'exact' | 'percent'
+
+    // --- Initialization ---
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      setupEventListeners();
+      renderAll();
+    });
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+        } catch (e) {
+          console.error('Error parsing saved state', e);
+        }
+      }
+      document.getElementById('currency-select').value = state.currency || 'EUR';
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function setupEventListeners() {
+      // Currency change
+      document.getElementById('currency-select').addEventListener('change', (e) => {
+        state.currency = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      // Add Participant
+      document.getElementById('participant-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('participant-name');
+        const name = input.value.trim();
+        if (!name) return;
+
+        if (state.participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+          showToast('Ya existe un viajero con ese nombre');
+          return;
+        }
+
+        const color = AVATAR_COLORS[state.participants.length % AVATAR_COLORS.length];
+        state.participants.push({
+          id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          color
+        });
+
+        input.value = '';
+        saveState();
+        renderAll();
+      });
+
+      // Split Mode Tabs
+      document.querySelectorAll('.split-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentSplitMode = btn.dataset.split;
+          document.querySelectorAll('.split-tab-btn').forEach(b => {
+            b.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+          renderSplitInputs();
+          updateSplitValidation();
+        });
+      });
+
+      // Expense Amount input listener for live validation
+      document.getElementById('expense-amount').addEventListener('input', () => {
+        updateSplitValidation();
+      });
+
+      // Add Expense Submit
+      document.getElementById('expense-form').addEventListener('submit', handleExpenseSubmit);
+
+      // Filter category
+      document.getElementById('filter-category').addEventListener('change', renderExpensesList);
+    }
+
+    // --- Formatting Helpers ---
+    function formatMoney(amount) {
+      const curr = CURRENCIES[state.currency] || CURRENCIES.EUR;
+      const formatted = Number(amount || 0).toLocaleString('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return curr.position === 'before' ? `${curr.symbol}${formatted}` : `${formatted} ${curr.symbol}`;
+    }
+
+    function getInitials(name) {
+      return name
+        .split(' ')
+        .map(part => part[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+    }
+
+    function getParticipantById(id) {
+      return state.participants.find(p => p.id === id);
+    }
+
+    // --- Render Functions ---
+    function renderAll() {
+      const curr = CURRENCIES[state.currency] || CURRENCIES.EUR;
+      document.getElementById('input-currency-symbol').textContent = curr.symbol;
+
+      renderParticipants();
+      renderPayerSelect();
+      renderSplitInputs();
+      updateSplitValidation();
+      renderKPIsAndBalances();
+      renderExpensesList();
+      lucide.createIcons();
+    }
+
+    function renderParticipants() {
+      const container = document.getElementById('participants-list');
+      document.getElementById('participants-count').textContent = state.participants.length;
+
+      if (state.participants.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">Añade al menos 2 viajeros para empezar a dividir gastos.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.participants.map(p => `
+        <div class="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border ${p.color} text-xs font-semibold shadow-2xs">
+          <span class="w-5 h-5 rounded-full bg-white/80 flex items-center justify-center text-[10px] font-bold">
+            ${getInitials(p.name)}
+          </span>
+          <span>${escapeHtml(p.name)}</span>
+          <button onclick="removeParticipant('${p.id}')" class="hover:text-rose-600 ml-0.5 focus:outline-none" title="Eliminar viajero">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderPayerSelect() {
+      const select = document.getElementById('expense-payer');
+      const currentVal = select.value;
+      if (state.participants.length === 0) {
+        select.innerHTML = `<option value="">-- Añade viajeros primero --</option>`;
+        return;
+      }
+      select.innerHTML = state.participants.map(p => `
+        <option value="${p.id}" ${p.id === currentVal ? 'selected' : ''}>${escapeHtml(p.name)}</option>
+      `).join('');
+    }
+
+    function renderSplitInputs() {
+      const container = document.getElementById('split-participants-container');
+      const curr = CURRENCIES[state.currency] || CURRENCIES.EUR;
+
+      if (state.participants.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic py-2">No hay viajeros disponibles.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.participants.map(p => {
+        if (currentSplitMode === 'equal') {
+          return `
+            <label class="flex items-center justify-between p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" class="split-equal-cb w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" value="${p.id}" checked onchange="updateSplitValidation()" />
+                <span class="w-6 h-6 rounded-full border ${p.color} flex items-center justify-center text-[10px] font-bold">${getInitials(p.name)}</span>
+                <span class="text-sm font-medium text-slate-700">${escapeHtml(p.name)}</span>
+              </div>
+              <span id="equal-share-${p.id}" class="text-xs font-semibold text-slate-500">0,00</span>
+            </label>
+          `;
+        } else if (currentSplitMode === 'exact') {
+          return `
+            <div class="flex items-center justify-between p-2 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full border ${p.color} flex items-center justify-center text-[10px] font-bold">${getInitials(p.name)}</span>
+                <span class="text-sm font-medium text-slate-700">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="relative w-28">
+                <input type="number" step="0.01" min="0" placeholder="0.00" data-userid="${p.id}" oninput="updateSplitValidation()" class="split-exact-input w-full rounded-lg border border-slate-300 pl-2.5 pr-6 py-1 text-xs font-semibold text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span class="absolute right-2 top-1 text-xs text-slate-400">${curr.symbol}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="flex items-center justify-between p-2 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full border ${p.color} flex items-center justify-center text-[10px] font-bold">${getInitials(p.name)}</span>
+                <span class="text-sm font-medium text-slate-700">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="relative w-24">
+                <input type="number" step="0.1" min="0" max="100" placeholder="0" data-userid="${p.id}" oninput="updateSplitValidation()" class="split-percent-input w-full rounded-lg border border-slate-300 pl-2.5 pr-6 py-1 text-xs font-semibold text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span class="absolute right-2 top-1 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function updateSplitValidation() {
+      const totalAmount = parseFloat(document.getElementById('expense-amount').value) || 0;
+      const badge = document.getElementById('split-validation-badge');
+
+      if (state.participants.length === 0) {
+        badge.textContent = '';
+        return;
+      }
+
+      if (currentSplitMode === 'equal') {
+        const checked = Array.from(document.querySelectorAll('.split-equal-cb:checked'));
+        const count = checked.length;
+        const perPerson = count > 0 ? totalAmount / count : 0;
+
+        document.querySelectorAll('.split-equal-cb').forEach(cb => {
+          const span = document.getElementById(`equal-share-${cb.value}`);
+          if (span) {
+            span.textContent = cb.checked ? formatMoney(perPerson) : formatMoney(0);
+          }
+        });
+
+        badge.className = count > 0 ? 'text-xs font-semibold text-emerald-600' : 'text-xs font-semibold text-rose-600';
+        badge.textContent = count > 0 ? `${count} persona(s) · ${formatMoney(perPerson)}/u` : 'Selecciona al menos 1';
+      } else if (currentSplitMode === 'exact') {
+        const inputs = Array.from(document.querySelectorAll('.split-exact-input'));
+        const sum = inputs.reduce((acc, inp) => acc + (parseFloat(inp.value) || 0), 0);
+        const diff = totalAmount - sum;
+
+        if (Math.abs(diff) < 0.01 && totalAmount > 0) {
+          badge.className = 'text-xs font-semibold text-emerald-600';
+          badge.textContent = '✓ Cuadrado exacto';
+        } else {
+          badge.className = 'text-xs font-semibold text-amber-600';
+          badge.textContent = `Falta: ${formatMoney(diff)}`;
+        }
+      } else if (currentSplitMode === 'percent') {
+        const inputs = Array.from(document.querySelectorAll('.split-percent-input'));
+        const sumPct = inputs.reduce((acc, inp) => acc + (parseFloat(inp.value) || 0), 0);
+
+        if (Math.abs(100 - sumPct) < 0.05) {
+          badge.className = 'text-xs font-semibold text-emerald-600';
+          badge.textContent = '✓ 100% asignado';
+        } else {
+          badge.className = 'text-xs font-semibold text-amber-600';
+          badge.textContent = `Total: ${sumPct.toFixed(1)}% (debe ser 100%)`;
+        }
+      }
+    }
+
+    // --- Expense Submission & Deletion ---
+    function handleExpenseSubmit(e) {
+      e.preventDefault();
+      const errorBox = document.getElementById('form-error-msg');
+      errorBox.classList.add('hidden');
+
+      if (state.participants.length === 0) {
+        showFormError('Debes añadir al menos un viajero antes de registrar gastos.');
+        return;
+      }
+
+      const title = document.getElementById('expense-title').value.trim();
+      const amount = parseFloat(document.getElementById('expense-amount').value);
+      const category = document.getElementById('expense-category').value;
+      const payerId = document.getElementById('expense-payer').value;
+
+      if (!title || isNaN(amount) || amount <= 0 || !payerId) {
+        showFormError('Completa el concepto, un importe válido y quién pagó.');
+        return;
+      }
+
+      const splits = {};
+
+      if (currentSplitMode === 'equal') {
+        const checked = Array.from(document.querySelectorAll('.split-equal-cb:checked'));
+        if (checked.length === 0) {
+          showFormError('Selecciona al menos una persona para dividir el gasto.');
+          return;
+        }
+        // Distribute exact cents so sum equals amount
+        const totalCents = Math.round(amount * 100);
+        const baseCents = Math.floor(totalCents / checked.length);
+        let remainder = totalCents - baseCents * checked.length;
+
+        checked.forEach(cb => {
+          let cents = baseCents + (remainder > 0 ? 1 : 0);
+          if (remainder > 0) remainder--;
+          splits[cb.value] = cents / 100;
+        });
+      } else if (currentSplitMode === 'exact') {
+        const inputs = Array.from(document.querySelectorAll('.split-exact-input'));
+        let sum = 0;
+        inputs.forEach(inp => {
+          const val = parseFloat(inp.value) || 0;
+          if (val > 0) {
+            splits[inp.dataset.userid] = Math.round(val * 100) / 100;
+            sum += splits[inp.dataset.userid];
+          }
+        });
+        if (Math.abs(amount - sum) >= 0.01) {
+          showFormError(`La suma de los importes (${formatMoney(sum)}) no coincide con el total (${formatMoney(amount)}).`);
+          return;
+        }
+      } else if (currentSplitMode === 'percent') {
+        const inputs = Array.from(document.querySelectorAll('.split-percent-input'));
+        let sumPct = 0;
+        inputs.forEach(inp => {
+          sumPct += parseFloat(inp.value) || 0;
+        });
+        if (Math.abs(100 - sumPct) >= 0.05) {
+          showFormError(`Los porcentajes suman ${sumPct.toFixed(1)}%. Deben sumar exactamente 100%.`);
+          return;
+        }
+
+        const totalCents = Math.round(amount * 100);
+        let allocatedCents = 0;
+        const activeInputs = inputs.filter(inp => (parseFloat(inp.value) || 0) > 0);
+
+        activeInputs.forEach((inp, idx) => {
+          const pct = parseFloat(inp.value) || 0;
+          if (idx === activeInputs.length - 1) {
+            splits[inp.dataset.userid] = (totalCents - allocatedCents) / 100;
+          } else {
+            const cents = Math.round((totalCents * pct) / 100);
+            splits[inp.dataset.userid] = cents / 100;
+            allocatedCents += cents;
+          }
+        });
+      }
+
+      state.expenses.unshift({
+        id: 'exp_' + Date.now(),
+        title,
+        amount: Math.round(amount * 100) / 100,
+        category,
+        payerId,
+        splitType: currentSplitMode,
+        splits,
+        createdAt: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
+      });
+
+      document.getElementById('expense-title').value = '';
+      document.getElementById('expense-amount').value = '';
+      saveState();
+      renderAll();
+      showToast('Gasto registrado correctamente');
+    }
+
+    function showFormError(msg) {
+      const errorBox = document.getElementById('form-error-msg');
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+
+    function removeExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+      showToast('Gasto eliminado');
+    }
+
+    function removeParticipant(id) {
+      const hasExpenses = state.expenses.some(e => e.payerId === id || (e.splits && e.splits[id] > 0));
+      if (hasExpenses) {
+        alert('No puedes eliminar a este viajero porque participa o pagó en gastos registrados. Elimina primero esos gastos.');
+        return;
+      }
+      state.participants = state.participants.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // --- Core Debt Calculation & Simplification Algorithm ---
+    function calculateBalancesAndSettlements() {
+      const totalSpent = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+
+      // Track paid and owed per participant
+      const stats = {};
+      state.participants.forEach(p => {
+        stats[p.id] = { id: p.id, name: p.name, color: p.color, paid: 0, share: 0, net: 0 };
+      });
+
+      state.expenses.forEach(exp => {
+        if (stats[exp.payerId]) {
+          stats[exp.payerId].paid += exp.amount;
+        }
+        Object.entries(exp.splits).forEach(([uid, shareAmt]) => {
+          if (stats[uid]) {
+            stats[uid].share += shareAmt;
+          }
+        });
+      });
+
+      const debtors = [];
+      const creditors = [];
+
+      Object.values(stats).forEach(s => {
+        s.net = Math.round((s.paid - s.share) * 100) / 100;
+        if (s.net < -0.009) {
+          debtors.push({ id: s.id, name: s.name, amount: Math.abs(s.net) });
+        } else if (s.net > 0.009) {
+          creditors.push({ id: s.id, name: s.name, amount: s.net });
+        }
+      });
+
+      // Greedy debt simplification algorithm
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const settlements = [];
+      let i = 0;
+      let j = 0;
+
+      while (i < debtors.length && j < creditors.length) {
+        const debtor = debtors[i];
+        const creditor = creditors[j];
+        const transfer = Math.min(debtor.amount, creditor.amount);
+        const roundedTransfer = Math.round(transfer * 100) / 100;
+
+        if (roundedTransfer > 0) {
+          settlements.push({
+            fromId: debtor.id,
+            fromName: debtor.name,
+            toId: creditor.id,
+            toName: creditor.name,
+            amount: roundedTransfer
+          });
+        }
+
+        debtor.amount = Math.round((debtor.amount - transfer) * 100) / 100;
+        creditor.amount = Math.round((creditor.amount - transfer) * 100) / 100;
+
+        if (debtor.amount < 0.01) i++;
+        if (creditor.amount < 0.01) j++;
+      }
+
+      return { totalSpent, stats: Object.values(stats), settlements };
+    }
+
+    function renderKPIsAndBalances() {
+      const { totalSpent, stats, settlements } = calculateBalancesAndSettlements();
+      const count = state.participants.length;
+      const avg = count > 0 ? totalSpent / count : 0;
+
+      document.getElementById('kpi-total').textContent = formatMoney(totalSpent);
+      document.getElementById('kpi-average').textContent = formatMoney(avg);
+      document.getElementById('kpi-count').textContent = state.expenses.length;
+
+      // Render Balances Grid
+      const balancesGrid = document.getElementById('balances-grid');
+      if (stats.length === 0) {
+        balancesGrid.innerHTML = `<p class="text-xs text-slate-400 italic col-span-2">Añade viajeros para visualizar sus balances.</p>`;
+      } else {
+        balancesGrid.innerHTML = stats.map(s => {
+          const isPositive = s.net > 0.009;
+          const isNegative = s.net < -0.009;
+          const badgeClass = isPositive
+            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+            : isNegative
+              ? 'text-rose-700 bg-rose-50 border-rose-200'
+              : 'text-slate-600 bg-slate-100 border-slate-200';
+          const sign = isPositive ? '+' : '';
+
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/40 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full border ${s.color} flex items-center justify-center text-xs font-bold shrink-0">
+                  ${getInitials(s.name)}
+                </span>
+                <div class="truncate">
+                  <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(s.name)}</p>
+                  <p class="text-[11px] text-slate-500">Pagó ${formatMoney(s.paid)}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold shrink-0 ${badgeClass}">
+                ${sign}${formatMoney(s.net)}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Settlements List
+      const settlementsList = document.getElementById('settlements-list');
+      document.getElementById('settlement-count-badge').textContent = `${settlements.length} pago${settlements.length === 1 ? '' : 's'}`;
+
+      if (settlements.length === 0) {
+        settlementsList.innerHTML = `
+          <div class="text-center py-5 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            <p class="text-xs font-medium text-slate-500">🎉 ¡Todas las cuentas están saldadas! No hay deudas pendientes.</p>
+          </div>
+        `;
+      } else {
+        settlementsList.innerHTML = settlements.map(t => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-indigo-50/50 border border-indigo-100">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="font-bold text-slate-800">${escapeHtml(t.fromName)}</span>
+              <span class="text-xs text-slate-400 flex items-center gap-1">
+                paga a <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-indigo-500"></i>
+              </span>
+              <span class="font-bold text-slate-800">${escapeHtml(t.toName)}</span>
+            </div>
+            <span class="text-sm font-extrabold text-indigo-700 bg-white px-3 py-1 rounded-lg border border-indigo-200 shadow-2xs">
+              ${formatMoney(t.amount)}
+            </span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderExpensesList() {
+      const container = document.getElementById('expenses-list');
+      const filter = document.getElementById('filter-category').value;
+
+      const filtered = filter === 'all'
+        ? state.expenses
+        : state.expenses.filter(e => e.category === filter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            <p class="text-sm font-medium text-slate-500">No hay gastos registrados en esta vista.</p>
+            <p class="text-xs text-slate-400 mt-1">Usa el formulario de la izquierda o pulsa "Cargar ejemplo".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(exp => {
+        const payer = getParticipantById(exp.payerId);
+        const payerName = payer ? payer.name : 'Desconocido';
+        const cat = CATEGORY_META[exp.category] || CATEGORY_META.otros;
+        const involvedNames = Object.keys(exp.splits)
+          .map(uid => getParticipantById(uid)?.name)
+          .filter(Boolean)
+          .join(', ');
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-lg shrink-0">
+                ${cat.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(exp.title)}</h4>
+                  <span class="text-[10px] font-medium text-slate-400 shrink-0">${exp.createdAt || ''}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Pagado por <span class="font-semibold text-indigo-600">${escapeHtml(payerName)}</span>
+                </p>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5" title="${escapeHtml(involvedNames)}">
+                  Dividido entre: ${escapeHtml(involvedNames)}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-extrabold text-slate-900">${formatMoney(exp.amount)}</span>
+              <button onclick="removeExpense('${exp.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Eliminar gasto">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // --- WhatsApp Export ---
+    function copyWhatsAppSummary() {
+      const { totalSpent, stats, settlements } = calculateBalancesAndSettlements();
+
+      if (state.participants.length === 0 || state.expenses.length === 0) {
+        showToast('Añade gastos antes de exportar el resumen');
+        return;
+      }
+
+      let text = `✈️ *RESUMEN DE GASTOS DEL VIAJE* ✈️\n`;
+      text += `💰 *Gasto Total:* ${formatMoney(totalSpent)}\n`;
+      text += `👥 *Viajeros:* ${state.participants.map(p => p.name).join(', ')}\n\n`;
+
+      text += `📊 *BALANCE INDIVIDUAL:*\n`;
+      stats.forEach(s => {
+        const sign = s.net > 0.009 ? '+' : '';
+        text += `• ${s.name}: ${sign}${formatMoney(s.net)} (pagó ${formatMoney(s.paid)})\n`;
+      });
+
+      text += `\n💸 *TRANSFERENCIAS PARA SALDAR CUENTAS:*\n`;
+      if (settlements.length === 0) {
+        text += `✅ ¡Todo saldado!\n`;
+      } else {
+        settlements.forEach(t => {
+          text += `👉 *${t.fromName}* paga *${formatMoney(t.amount)}* a *${t.toName}*\n`;
+        });
+      }
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('¡Resumen copiado para pegar en WhatsApp!');
+      }).catch(() => {
+        showToast('No se pudo copiar automáticamente');
+      });
+    }
+
+    // --- Demo Data & Reset ---
+    function loadDemoData() {
+      const u1 = { id: 'u_demo_1', name: 'Carlos', color: AVATAR_COLORS[0] };
+      const u2 = { id: 'u_demo_2', name: 'Laura', color: AVATAR_COLORS[1] };
+      const u3 = { id: 'u_demo_3', name: 'Miguel', color: AVATAR_COLORS[2] };
+      const u4 = { id: 'u_demo_4', name: 'Sofía', color: AVATAR_COLORS[3] };
+
+      state = {
+        currency: 'EUR',
+        participants: [u1, u2, u3, u4],
+        expenses: [
+          {
+            id: 'exp_demo_1',
+            title: 'Apartamento Airbnb (3 noches)',
+            amount: 480.00,
+            category: 'alojamiento',
+            payerId: u1.id,
+            splitType: 'equal',
+            splits: { [u1.id]: 120, [u2.id]: 120, [u3.id]: 120, [u4.id]: 120 },
+            createdAt: 'Hoy'
+          },
+          {
+            id: 'exp_demo_2',
+            title: 'Alquiler coche y gasolina',
+            amount: 165.00,
+            category: 'transporte',
+            payerId: u2.id,
+            splitType: 'equal',
+            splits: { [u1.id]: 41.25, [u2.id]: 41.25, [u3.id]: 41.25, [u4.id]: 41.25 },
+            createdAt: 'Hoy'
+          },
+          {
+            id: 'exp_demo_3',
+            title: 'Cena de bienvenida',
+            amount: 112.00,
+            category: 'comida',
+            payerId: u3.id,
+            splitType: 'equal',
+            splits: { [u1.id]: 28, [u2.id]: 28, [u3.id]: 28, [u4.id]: 28 },
+            createdAt: 'Ayer'
+          },
+          {
+            id: 'exp_demo_4',
+            title: 'Entradas Museo (sin Miguel)',
+            amount: 54.00,
+            category: 'actividades',
+            payerId: u4.id,
+            splitType: 'equal',
+            splits: { [u1.id]: 18, [u2.id]: 18, [u4.id]: 18 },
+            createdAt: 'Ayer'
+          }
+        ]
+      };
+
+      document.getElementById('currency-select').value = 'EUR';
+      saveState();
+      renderAll();
+      showToast('Datos de ejemplo cargados');
+    }
+
+    function resetAllData() {
+      if (!confirm('¿Seguro que quieres borrar todos los viajeros y gastos?')) return;
+      state = {
+        currency: state.currency,
+        participants: [],
+        expenses: []
+      };
+      saveState();
+      renderAll();
+      showToast('Datos reiniciados');
+    }
+
+    // --- Utilities ---
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // PWA: cache the app shell for faster repeat visits.
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker:', err));
+      });
+    }
+  </script>
+</body>
+</html>
